@@ -26,6 +26,8 @@
  * @property {(reading: Reading, baseline: BaselineValues) => Detection[]} step
  * @property {{ since: number } | null} [active] Span gestures only: set while the gesture
  *   is on, with the audio time it began.
+ * @property {() => Detection[]} [finish] Span gestures only: the audio has ended. Return an
+ *   "end" for a span still open (ending at the last frame it covered) and forget it.
  */
 
 /**

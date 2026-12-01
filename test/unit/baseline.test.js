@@ -81,7 +81,7 @@ test("calibration: fails after calibrationMaxSeconds of audio with less than min
   b.add(reading(frames(B.calibrationMaxSeconds) - 1));
   const r = b.readiness;
   assert.equal(r.status, "failed");
-  assert.equal(r.reason, "not enough voice: 1.48 s in 10.00 s of audio (needs 1.5 s)");
+  assert.equal(r.reason, "not enough voice: 1.48 s in 15.00 s of audio (needs 1.5 s)");
   assert.equal(b.current.ready, false);
   assert.equal(b.current.source, "default");
 });

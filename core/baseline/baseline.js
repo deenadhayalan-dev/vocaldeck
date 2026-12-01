@@ -13,6 +13,9 @@
 //   "clip"        a clip measured against itself: add every reading, then finish().
 //                 Fails with less than minVoicedSeconds of voice.
 //
+// A baseline can start with voice another one already heard (startWith, from learned()):
+// after a failed calibration, the warm-up that replaces it keeps that voice.
+//
 // Until it is ready (and after a failure) `current` holds the broad defaults
 // from config, with `ready: false`.
 import { config } from "../config.js";
@@ -39,6 +42,13 @@ import { config } from "../config.js";
  * @property {number} voicedSeconds Voice learned from so far.
  * @property {number} audioSeconds Audio seen so far, voiced or not.
  * @property {string | null} reason Why it failed, otherwise null.
+ */
+
+/**
+ * Voiced frames a baseline has learned from (see learned() and the startWith option).
+ * @typedef {object} LearnedVoice
+ * @property {number[]} pitches Hz.
+ * @property {number[]} levels dBFS, one per pitch.
  */
 
 /**
@@ -76,8 +86,10 @@ function check(s) {
  * @param {BaselineMode} options.mode
  * @param {BaselineSettings} [options.settings=config.baseline]
  * @param {number} [options.hopMs=config.signal.hopMs] Time per reading.
+ * @param {LearnedVoice} [options.startWith] Voice already heard, for example by a failed
+ *   calibration (see learned()). It counts towards the voice needed; it adds no audio time.
  */
-export function createBaseline({ mode, settings = config.baseline, hopMs = config.signal.hopMs }) {
+export function createBaseline({ mode, settings = config.baseline, hopMs = config.signal.hopMs, startWith }) {
   if (mode !== "warm-up" && mode !== "calibration" && mode !== "clip") throw new TypeError(`baseline: unknown mode ${mode}`);
   check(settings);
   if (!(hopMs > 0)) throw new TypeError("baseline: hopMs must be greater than 0");
@@ -88,10 +100,16 @@ export function createBaseline({ mode, settings = config.baseline, hopMs = confi
   const minFrames = framesFor(settings.minVoicedSeconds);
   const maxAudioFrames = framesFor(settings.calibrationMaxSeconds);
 
+  if (startWith !== undefined) {
+    const ok = startWith && Array.isArray(startWith.pitches) && Array.isArray(startWith.levels) &&
+      startWith.pitches.length === startWith.levels.length &&
+      startWith.pitches.every((p) => Number.isFinite(p) && p > 0) && startWith.levels.every(Number.isFinite);
+    if (!ok) throw new TypeError("baseline: startWith needs equal-length lists of positive pitches and finite levels");
+  }
   /** @type {number[]} */
-  const pitches = [];
+  const pitches = startWith ? [...startWith.pitches] : [];
   /** @type {number[]} */
-  const levels = [];
+  const levels = startWith ? [...startWith.levels] : [];
   let audioFrames = 0;
   /** @type {Readiness["status"]} */
   let status = "learning";
@@ -124,6 +142,7 @@ export function createBaseline({ mode, settings = config.baseline, hopMs = confi
     });
     status = "ready";
   };
+  if (mode !== "clip" && pitches.length >= neededFrames) freeze();
 
   return {
     mode,
@@ -140,6 +159,14 @@ export function createBaseline({ mode, settings = config.baseline, hopMs = confi
       }
       if (mode !== "clip" && pitches.length >= neededFrames) freeze();
       else if (mode === "calibration" && audioFrames >= maxAudioFrames) freeze();
+    },
+    /**
+     * Copies of the voiced frames learned from so far (any status), so a new baseline can
+     * start with them. Pitches in Hz, levels in dBFS, in the order they were heard.
+     * @returns {LearnedVoice}
+     */
+    learned() {
+      return { pitches: [...pitches], levels: [...levels] };
     },
     /** End of audio (calibration stopped early, or the end of a clip's first pass). */
     finish() {

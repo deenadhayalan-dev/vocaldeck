@@ -21,6 +21,8 @@ import { gestures as registry } from "./registry.js";
  *   That frame's audio ends half a frame (about 21.5 ms) later.
  * @property {number | null} size Semitones (rising positive, falling negative) or dB rise (burst).
  * @property {boolean} provisional The baseline was not ready when it was decided.
+ * @property {boolean} closedAtEnd True only for an "end" made by finish(): the audio ended while the
+ *   span was still open, so "end" is the last frame, not where the gesture really ended.
  */
 
 /**
@@ -39,6 +41,9 @@ export function createGestureRunner({ baseline, settings = config.gestures, hopM
   });
   /** @type {number | null} */
   let lastIndex = null;
+  /** @type {number | null} */
+  let lastTime = null;
+  let finished = false;
   return {
     /** Gesture names, in registry order. */
     names: detectors.map((d) => d.name),
@@ -48,10 +53,12 @@ export function createGestureRunner({ baseline, settings = config.gestures, hopM
      * @returns {GestureEvent[]}
      */
     push(r) {
+      if (finished) throw new RangeError("gesture runner: push after finish");
       if (lastIndex !== null && r.index !== lastIndex + 1) {
         throw new RangeError(`gesture runner: expected reading ${lastIndex + 1}, got ${r.index}`);
       }
       lastIndex = r.index;
+      lastTime = r.time;
       const values = baseline.current;
       /** @type {GestureEvent[]} */
       const events = [];
@@ -59,7 +66,30 @@ export function createGestureRunner({ baseline, settings = config.gestures, hopM
         for (const d of detector.step(r, values)) {
           events.push({
             gesture: name, type: d.type, start: d.start, end: d.end ?? null, at: r.time,
-            size: d.size ?? null, provisional: !values.ready,
+            size: d.size ?? null, provisional: !values.ready, closedAtEnd: false,
+          });
+        }
+      }
+      return events;
+    },
+    /**
+     * The audio has ended: close every span still open (holding, silent), in registry order.
+     * Their "end" events have closedAtEnd true, and "at" is the last reading's time.
+     * After this, push() throws. Calling finish() again returns nothing.
+     * @returns {GestureEvent[]}
+     */
+    finish() {
+      if (finished) return [];
+      finished = true;
+      if (lastTime === null) return [];
+      const values = baseline.current;
+      /** @type {GestureEvent[]} */
+      const events = [];
+      for (const { name, detector } of detectors) {
+        for (const d of detector.finish?.() ?? []) {
+          events.push({
+            gesture: name, type: d.type, start: d.start, end: d.end ?? null, at: lastTime,
+            size: d.size ?? null, provisional: !values.ready, closedAtEnd: true,
           });
         }
       }

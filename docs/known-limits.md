@@ -20,7 +20,7 @@ That is far too little to say how VocalDeck works for other voices, mics or room
   within one 43 ms frame. In some frames the pitch detector also picked a far too low
   pitch (23–30 Hz).
 - So the baseline can learn too little from speech made of short, quick words, and
-  calibration can fail (it needs at least 1.5 s of voice in 10 s).
+  calibration can fail (it needs at least 1.5 s of voice in 15 s).
 - Longer sounds in the same session were picked up well.
 
 ### Tried, not adopted

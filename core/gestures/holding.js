@@ -91,6 +91,12 @@ export const holding = {
       get active() {
         return active;
       },
+      finish() {
+        /** @type {import("./gesture.js").Detection[]} */
+        const out = [];
+        end(out);
+        return out;
+      },
       step(r) {
         /** @type {import("./gesture.js").Detection[]} */
         const out = [];

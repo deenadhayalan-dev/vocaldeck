@@ -28,6 +28,19 @@
  * @property {SignalSettings} signal Layer 1: framing, pitch and voicing.
  * @property {BaselineSettings} baseline Layer 1b: the speaker's normal voice.
  * @property {GestureSettings} gestures Layer 2: one block per gesture.
+ * @property {SteeringSettings} steering Pitch compared with the speaker's normal pitch.
+ * @property {number} clipAnalysisChunkSeconds analyseClip hands control back to the page
+ *   after each this much audio, so the page stays responsive. Doesn't change any result.
+ */
+/**
+ * Pitch compared with the baseline (core/baseline/relative-pitch.js).
+ *
+ * @typedef {object} SteeringSettings
+ * @property {number} rangeSemitones Once the baseline is ready, position reaches -1 / +1 this
+ *   many semitones below / above the speaker's centre. While learning, the edges are the
+ *   broad defaults (baseline.defaults.pitchLowHz and pitchHighHz).
+ * @property {number} holdGapMs Through frames with no pitch point, the last value is kept
+ *   (marked held) while the gap is at most this long; after that there is no value.
  */
 /**
  * Layer 1b settings. The baseline learns only from frames that are voiced and
@@ -170,7 +183,7 @@ export const config = deepFreeze({
   },
   baseline: {
     calibrationVoicedSeconds: 3,
-    calibrationMaxSeconds: 10,
+    calibrationMaxSeconds: 15,
     minVoicedSeconds: 1.5,
     warmUpVoicedSeconds: 5,
     pitchLowPercentile: 10,
@@ -188,6 +201,8 @@ export const config = deepFreeze({
     holding: { holdMs: 500, toleranceSemitones: 1, maxDriftSemitonesPerSecond: 1.5, gapMs: 250, breakMs: 60 },
     silent: { silentMs: 400, breakMs: 100 },
   },
+  steering: { rangeSemitones: 6, holdGapMs: 250 },
+  clipAnalysisChunkSeconds: 1,
 });
 
 /**

@@ -189,9 +189,9 @@ test("adding a gesture: its events appear exactly as expected, and the existing 
       const loud = r.levelDb > DB;
       if (since === null && loud) {
         since = r.time;
-        expected.push({ gesture: "loud", type: "start", start: r.time, end: null, at: r.time, size: r.levelDb, provisional: !baseline.current.ready });
+        expected.push({ gesture: "loud", type: "start", start: r.time, end: null, at: r.time, size: r.levelDb, provisional: !baseline.current.ready, closedAtEnd: false });
       } else if (since !== null && !loud) {
-        expected.push({ gesture: "loud", type: "end", start: since, end: readings[i - 1].time, at: r.time, size: null, provisional: !baseline.current.ready });
+        expected.push({ gesture: "loud", type: "end", start: since, end: readings[i - 1].time, at: r.time, size: null, provisional: !baseline.current.ready, closedAtEnd: false });
         since = null;
       }
       assert.deepEqual(activeNow[i], since === null ? null : { since }, `active("loud") at frame ${i}`);

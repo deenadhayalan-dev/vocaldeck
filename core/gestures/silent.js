@@ -31,6 +31,12 @@ export const silent = {
       get active() {
         return active;
       },
+      finish() {
+        if (!active || prevTime === null) return [];
+        const out = [{ type: /** @type {const} */ ("end"), start: active.since, end: prevTime }];
+        active = null;
+        return out;
+      },
       step(r) {
         /** @type {import("./gesture.js").Detection[]} */
         const out = [];

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests",
+      "trigger": "Stop",
+      "description": "Runs npm test each time the agent finishes a turn. A failure never starts another turn.",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/scripts/run-tests.mjs"
+      },
+      "timeout": 60
+    }
+  ]
+}

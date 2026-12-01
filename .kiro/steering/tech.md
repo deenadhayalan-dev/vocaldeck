@@ -7,7 +7,10 @@
 - The apps run with nothing installed. `node_modules/` is only for running tests.
 
 ## Audio
-- The mic is opened with `getUserMedia`, with echoCancellation, noiseSuppression and autoGainControl turned off.
+- The mic is opened with `getUserMedia`, asking for echoCancellation, noiseSuppression and autoGainControl to be off.
+  - Ask with plain `false`, not `{ exact: false }`, so the mic isn't refused on devices that can't turn processing off.
+  - Then read `track.getSettings()` and show what was really applied in the test page's debug panel.
+  - A property missing from `getSettings()` counts as unknown, not off.
 - An AudioWorklet only forwards blocks of samples to the main thread. It does no analysis.
 - Uploaded files are decoded with `decodeAudioData` at the same sample rate, mixed to mono, and cut into the same blocks.
 - Layer 1 consists of plain functions that work on sample blocks, so mic and file input share the same code.

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mdn": {
+      "url": "https://mcp.mdn.mozilla.net/",
+      "disabled": false,
+      "autoApprove": []
+    },
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

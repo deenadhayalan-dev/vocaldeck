@@ -34,6 +34,22 @@ test("config holds the signal-layer settings", () => {
   assert.ok(Object.isFrozen(s));
   assert.equal(s.medianFrames % 2, 1, "medianFrames must be odd");
 });
+test("config holds the baseline and gesture settings, frozen", () => {
+  const b = config.baseline;
+  assert.equal(b.calibrationVoicedSeconds, 3);
+  assert.equal(b.calibrationMaxSeconds, 10);
+  assert.equal(b.minVoicedSeconds, 1.5);
+  assert.equal(b.warmUpVoicedSeconds, 5);
+  assert.ok(b.minVoicedSeconds <= b.warmUpVoicedSeconds);
+  const g = config.gestures;
+  assert.deepEqual(Object.keys(g).sort(), ["burst", "glide", "holding", "silent"]);
+  assert.equal(g.glide.minSemitones, 2);
+  assert.equal(g.holding.holdMs, 500);
+  assert.equal(g.holding.gapMs, 250);
+  assert.equal(g.silent.silentMs, 400);
+  for (const block of [b, b.defaults, g, g.glide, g.burst, g.holding, g.silent]) assert.ok(Object.isFrozen(block));
+});
+
 test("mic constraints ask for processing off with plain false, not { exact: false }", () => {
   const { audio, video } = config.micConstraints;
   assert.equal(video, false);

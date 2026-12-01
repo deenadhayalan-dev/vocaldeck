@@ -36,6 +36,18 @@
     mountSignalPanel(document.getElementById("signal-panel"));
   </script>
 
+  <h2>Recorder: save a mic recording as WAV</h2>
+  <div id="recorder-panel"></div>
+  <script type="module">
+    import { mountRecorderPanel } from "./recorder-panel.js";
+    mountRecorderPanel(document.getElementById("recorder-panel"));
+  </script>
+  <h2>Baseline and gestures</h2>
+  <div id="gesture-panel"></div>
+  <script type="module">
+    import { mountGesturePanel } from "./gesture-panel.js";
+    mountGesturePanel(document.getElementById("gesture-panel"));
+  </script>
   <script type="module">
     import { SAMPLE_RATES, TONE_HZ, TOLERANCE_HZ, checkTone } from "./pitch-check.js";
 

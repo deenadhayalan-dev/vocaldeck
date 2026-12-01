@@ -26,6 +26,77 @@
  *   confirm it has stopped before cleanup carries on without it.
  * @property {MicConstraints} micConstraints Passed to `getUserMedia`.
  * @property {SignalSettings} signal Layer 1: framing, pitch and voicing.
+ * @property {BaselineSettings} baseline Layer 1b: the speaker's normal voice.
+ * @property {GestureSettings} gestures Layer 2: one block per gesture.
+ */
+/**
+ * Layer 1b settings. The baseline learns only from frames that are voiced and
+ * not held. Times count voiced frames (one per hopMs), not wall-clock time.
+ *
+ * @typedef {object} BaselineSettings
+ * @property {number} calibrationVoicedSeconds Calibration is ready after this much voice.
+ * @property {number} calibrationMaxSeconds Calibration ends after this much audio, voiced or not.
+ * @property {number} minVoicedSeconds Least voice a calibration or a clip needs. With less it fails.
+ * @property {number} warmUpVoicedSeconds Live with no calibration: freeze after this much voice.
+ * @property {number} pitchLowPercentile Percentile of voiced pitches reported as the low end, 0-100.
+ * @property {number} pitchHighPercentile Percentile of voiced pitches reported as the high end, 0-100.
+ * @property {number} levelHighPercentile Percentile of voiced levels taken as "normal speech at its
+ *   loudest". Bursts are measured against it.
+ * @property {{ pitchLowHz: number, pitchCentreHz: number, pitchHighHz: number }} defaults
+ *   Broad pitch settings used until the baseline is ready.
+ */
+/**
+ * Layer 2 settings. Every time is in milliseconds and rounded to whole frames
+ * (signal.hopMs each). A frame with a "pitch point" is voiced and not held.
+ *
+ * @typedef {object} GestureSettings
+ * @property {GlideSettings} glide Shared by rising and falling.
+ * @property {BurstSettings} burst
+ * @property {HoldingSettings} holding
+ * @property {SilentSettings} silent
+ */
+/**
+ * Rising / falling: the pitch points in the last windowMs, with no unvoiced frame between them.
+ * @typedef {object} GlideSettings
+ * @property {number} windowMs How far back the glide is measured.
+ * @property {number} minVoicedMs Pitch points needed in the window, as time.
+ * @property {number} minSemitones Change from the first to the last point in the window.
+ * @property {number} minFit Lowest R² of a straight line through the points, 0-1.
+ * @property {number} stepMs Span used by the step check.
+ * @property {number} maxStepShare Largest share of the change allowed within any stepMs.
+ *   Rejects a sudden step between two notes.
+ */
+/**
+ * Burst: a sudden voiced jump in level.
+ * @typedef {object} BurstSettings
+ * @property {number} riseDb Least rise over the quietest frame in the last lookbackMs.
+ * @property {number} lookbackMs
+ * @property {number} learningAboveFloorDb While the baseline is learning: the level must be
+ *   at least noise floor + this. No burst while the floor is unknown too.
+ * @property {number} aboveNormalDb Once the baseline is ready: the level must be at least
+ *   baseline levelHighDb + this.
+ * @property {number} voiceWindowMs A voiced frame must lie within this much of the jump,
+ *   before or after it.
+ * @property {number} refractoryMs No new burst this soon after the last jump.
+ * @property {number} quietestDb Levels below this (digital silence included) count as this level when
+ *   measuring the rise. While learning, a noise floor below it is treated as unknown, so no burst.
+ */
+/**
+ * Holding: a steady pitch.
+ * @typedef {object} HoldingSettings
+ * @property {number} holdMs Time from the first to the last point before holding starts.
+ * @property {number} toleranceSemitones How far a point may be from the centre: the median of the recent
+ *   points while forming, then the frozen median of the points that started the hold.
+ * @property {number} maxDriftSemitonesPerSecond Holding starts only if a line through the last holdMs
+ *   of points slopes by less than this. Keeps steady slides out.
+ * @property {number} gapMs Longest run of frames without a pitch point that is bridged.
+ * @property {number} breakMs Off-pitch points lasting this long or less are ignored.
+ */
+/**
+ * Silent: no voice.
+ * @typedef {object} SilentSettings
+ * @property {number} silentMs Time with no voiced frame before silent starts.
+ * @property {number} breakMs Voiced frames in a row needed to end silent. Shorter blips are ignored.
  */
 /**
  * Layer 1 settings. Times are in milliseconds and turned into samples per
@@ -96,6 +167,26 @@ export const config = deepFreeze({
     octaveConfirmFrames: 3,
     octaveToleranceSemitones: 1,
     medianFrames: 3,
+  },
+  baseline: {
+    calibrationVoicedSeconds: 3,
+    calibrationMaxSeconds: 10,
+    minVoicedSeconds: 1.5,
+    warmUpVoicedSeconds: 5,
+    pitchLowPercentile: 10,
+    pitchHighPercentile: 90,
+    levelHighPercentile: 90,
+    defaults: { pitchLowHz: 80, pitchCentreHz: 150, pitchHighHz: 300 },
+  },
+  gestures: {
+    glide: { windowMs: 200, minVoicedMs: 120, minSemitones: 2, minFit: 0.75, stepMs: 40, maxStepShare: 0.5 },
+    // Levels from one laptop mic: floor about -31 dBFS, normal speech -24 to -20, loud about -15.
+    burst: { riseDb: 6, lookbackMs: 100, learningAboveFloorDb: 14, aboveNormalDb: 3, voiceWindowMs: 60, refractoryMs: 250, quietestDb: -70 },
+    // gapMs 250: gaps of up to about 250 ms were seen on one held note (laptop mic, noisy room).
+    // maxDrift 1.5: slides of 2 st/s or faster must never hold. In a simulation, the slope fitted to
+    // 500 ms of random +/-0.7 st wobble stayed below 1.5 st/s 99% of the time (20 000 tries).
+    holding: { holdMs: 500, toleranceSemitones: 1, maxDriftSemitonesPerSecond: 1.5, gapMs: 250, breakMs: 60 },
+    silent: { silentMs: 400, breakMs: 100 },
   },
 });
 

@@ -30,6 +30,30 @@ export function tone(hz, sampleRate, seconds, db, harmonics = [1], phase = 0) {
   return out;
 }
 
+/**
+ * Harmonic tone whose pitch follows `hzAt(t)` (t in seconds from the start), with
+ * continuous phase, so glides and wobble have no clicks.
+ * @param {(t: number) => number} hzAt
+ * @param {number} sampleRate
+ * @param {number} seconds
+ * @param {number} db RMS level in dBFS.
+ * @param {number[]} [harmonics]
+ */
+export function sweep(hzAt, sampleRate, seconds, db, harmonics = [1]) {
+  const n = Math.round(seconds * sampleRate);
+  const out = new Float32Array(n);
+  const power = harmonics.reduce((p, a) => p + (a * a) / 2, 0);
+  const scale = dbToRms(db) / Math.sqrt(power);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    let v = 0;
+    for (let h = 0; h < harmonics.length; h++) v += harmonics[h] * Math.sin(phase * (h + 1));
+    out[i] = scale * v;
+    phase += (2 * Math.PI * hzAt(i / sampleRate)) / sampleRate;
+  }
+  return out;
+}
+
 /** Voice-like harmonic amplitudes: falling about 6 dB per harmonic number doubling. */
 export const VOICE_HARMONICS = [1, 0.6, 0.4, 0.3, 0.2, 0.15];
 

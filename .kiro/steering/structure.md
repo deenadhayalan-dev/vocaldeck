@@ -29,6 +29,7 @@ vocaldeck/
 ├─ my_apps/
 │  ├─ pitch-pilot/
 │  └─ tone-replay/
+├─ docs/                 project notes, such as known-limits.md
 ├─ samples/              demo recordings anyone can try; may be used for tuning
 └─ test/
    ├─ index.html         debug panel and browser test runner

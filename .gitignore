@@ -1,3 +1,5 @@
 node_modules/
 *.tgz
 /last-test-run.log
+# Personal voice recordings: never commit them.
+/samples/local/

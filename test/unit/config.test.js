@@ -12,6 +12,28 @@ test("config holds the input-layer settings", () => {
   assert.equal(config.workletStopTimeoutMs, 500);
 });
 
+test("config holds the signal-layer settings", () => {
+  const s = config.signal;
+  assert.deepEqual({ ...s }, {
+    frameMs: 43,
+    hopMs: 20,
+    minPitchHz: 60,
+    maxPitchHz: 500,
+    minClarity: 0.7,
+    pitchyPeakThreshold: 0.9,
+    voiceMarginDb: 3,
+    noiseFloorPercentile: 10,
+    noiseFloorFrames: 150,
+    noiseFloorMinFrames: 10,
+    voiceOnFrames: 2,
+    voiceOffFrames: 3,
+    octaveConfirmFrames: 3,
+    octaveToleranceSemitones: 1,
+    medianFrames: 3,
+  });
+  assert.ok(Object.isFrozen(s));
+  assert.equal(s.medianFrames % 2, 1, "medianFrames must be odd");
+});
 test("mic constraints ask for processing off with plain false, not { exact: false }", () => {
   const { audio, video } = config.micConstraints;
   assert.equal(video, false);

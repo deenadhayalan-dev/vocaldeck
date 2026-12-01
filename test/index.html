@@ -29,6 +29,13 @@
     mountMicPanel(document.getElementById("mic-panel"));
   </script>
 
+  <h2>Signal: live pitch, clarity and level</h2>
+  <div id="signal-panel"></div>
+  <script type="module">
+    import { mountSignalPanel } from "./signal-panel.js";
+    mountSignalPanel(document.getElementById("signal-panel"));
+  </script>
+
   <script type="module">
     import { SAMPLE_RATES, TONE_HZ, TOLERANCE_HZ, checkTone } from "./pitch-check.js";
 

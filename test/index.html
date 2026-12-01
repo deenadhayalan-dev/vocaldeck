@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VocalDeck tests</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .pass { color: #106b10; }
+    .fail { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>VocalDeck browser tests</h1>
+  <p>Runs in this browser only. No audio is recorded or sent anywhere.</p>
+  <h2>Vendored Pitchy: 220 Hz sine</h2>
+  <ul id="results"><li>Running…</li></ul>
+  <p id="summary"></p>
+
+  <script type="module">
+    import { SAMPLE_RATES, TONE_HZ, TOLERANCE_HZ, checkTone } from "./pitch-check.js";
+
+    const list = document.getElementById("results");
+    const summary = document.getElementById("summary");
+    list.replaceChildren();
+    let allPass = true;
+
+    for (const sampleRate of SAMPLE_RATES) {
+      const li = document.createElement("li");
+      try {
+        const r = checkTone(sampleRate);
+        allPass &&= r.pass;
+        li.className = r.pass ? "pass" : "fail";
+        li.textContent = `${r.pass ? "PASS" : "FAIL"} at ${sampleRate} Hz: found ${r.pitch.toFixed(3)} Hz ` +
+          `(error ${r.error.toFixed(3)} Hz, limit ±${TOLERANCE_HZ} Hz, clarity ${r.clarity.toFixed(3)})`;
+      } catch (err) {
+        allPass = false;
+        li.className = "fail";
+        li.textContent = `FAIL at ${sampleRate} Hz: ${err}`;
+      }
+      list.append(li);
+    }
+
+    summary.className = allPass ? "pass" : "fail";
+    summary.textContent = allPass ? `All passed: Pitchy finds ${TONE_HZ} Hz.` : "Some checks failed.";
+  </script>
+</body>
+</html>

@@ -41,7 +41,7 @@
 - If either check fails, stop and revisit the plan.
 
 ## Tests
-- `npm test` runs all Node tests with the built-in runner (`node --test`), covering pure functions only.
+- `npm test` runs `node --test "test/unit/**/*.test.js"` (Node 22+), covering pure functions only.
 - `fast-check` is in `devDependencies` only, for property-based tests.
 - Browser-only parts (mic, worklet, decoding) are checked on `test/index.html`.
 
@@ -52,5 +52,6 @@
 
 ## Running
 - Locally: `npm start` (runs `npx serve .`, which downloads a server on first use). Backup: `python -m http.server`.
+- Open the local test page at `/test/index.html` (http://localhost:3000/test/index.html).
 - Opening files directly (`file://`) does not work, because Chrome blocks modules, worklets and the mic there.
 - Hosting: one GitHub Pages site published from the repo root. It uses HTTPS, which the mic requires.

@@ -5,10 +5,13 @@
 vocaldeck/
 ├─ .kiro/                steering files and Kiro settings; must be committed
 ├─ .gitignore            ignores node_modules/; must never list .kiro/
+├─ .gitattributes        core/vendor/** -text, so vendored files keep their hashes
 ├─ LICENSE               MIT
 ├─ README.md
 ├─ index.html            landing page linking both apps and the test page
 ├─ package.json          "npm start" and "npm test"; dev-only dependency: fast-check
+├─ package-lock.json     locks dev dependency versions; committed
+├─ serve.json            settings for "npm start" (cleanUrls off, so relative paths work)
 ├─ core/                 the template engine shared by both apps
 │  ├─ config.js          every setting lives here (including maxClipSeconds)
 │  ├─ engine.js          the public doorway for apps
@@ -29,6 +32,7 @@ vocaldeck/
 ├─ samples/              demo recordings anyone can try; may be used for tuning
 └─ test/
    ├─ index.html         debug panel and browser test runner
+   ├─ pitch-check.js     220 Hz Pitchy check shared by the Node test and the test page
    ├─ unit/              unit and property-based tests run by "npm test" (Node)
    └─ recordings/        held-out recordings for testing only, with label files
 ```

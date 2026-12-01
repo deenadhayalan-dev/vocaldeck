@@ -22,6 +22,8 @@
  *   before treating it as unknown.
  * @property {number} playbackLeadMs How far ahead real-time playback is scheduled, so the
  *   first block is never missed.
+ * @property {number} workletStopTimeoutMs How long to wait for the capture worklet to
+ *   confirm it has stopped before cleanup carries on without it.
  * @property {MicConstraints} micConstraints Passed to `getUserMedia`.
  */
 
@@ -33,6 +35,7 @@ export const config = deepFreeze({
   fileBlockSize: 128,
   metadataTimeoutMs: 3000,
   playbackLeadMs: 100,
+  workletStopTimeoutMs: 500,
   micConstraints: {
     audio: {
       echoCancellation: false,

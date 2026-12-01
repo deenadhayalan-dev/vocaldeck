@@ -9,6 +9,7 @@ test("config holds the input-layer settings", () => {
   assert.equal(config.fileBlockSize, 128);
   assert.equal(config.metadataTimeoutMs, 3000);
   assert.equal(config.playbackLeadMs, 100);
+  assert.equal(config.workletStopTimeoutMs, 500);
 });
 
 test("mic constraints ask for processing off with plain false, not { exact: false }", () => {

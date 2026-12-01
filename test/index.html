@@ -7,14 +7,27 @@
     body { font-family: system-ui, sans-serif; margin: 2rem; }
     .pass { color: #106b10; }
     .fail { color: #b00020; }
+    .warn { color: #8a5a00; font-weight: bold; }
+    .note { color: #555; margin-left: 0.5rem; }
+    .stats { display: grid; grid-template-columns: max-content auto; gap: 0.2rem 1rem; }
+    .stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+    meter { width: 12rem; }
+    td, th { padding: 0.1rem 0.6rem; text-align: left; }
   </style>
 </head>
 <body>
   <h1>VocalDeck browser tests</h1>
-  <p>Runs in this browser only. No audio is recorded or sent anywhere.</p>
+  <p>Runs in this browser only. Audio stays on this device and is never sent anywhere.</p>
   <h2>Vendored Pitchy: 220 Hz sine</h2>
   <ul id="results"><li>Running…</li></ul>
   <p id="summary"></p>
+
+  <h2>Input: microphone</h2>
+  <div id="mic-panel"></div>
+  <script type="module">
+    import { mountMicPanel } from "./input-panel.js";
+    mountMicPanel(document.getElementById("mic-panel"));
+  </script>
 
   <script type="module">
     import { SAMPLE_RATES, TONE_HZ, TOLERANCE_HZ, checkTone } from "./pitch-check.js";
